@@ -339,58 +339,78 @@ def triage_page():
 
 def playbook_page():
     return html.Div([
-        html.H1("PLAYBOOK", style={"color": TEXT}),
-        html.P("Technique-specific response guidance for SOC analysts.", style={"color": "#8b949e"}),
+        html.H1("DETECTION TRIAGE PLAYBOOK", style={"color": TEXT}),
+        html.P("Comprehensive operational reference for demonstrating endpoint detection and response workflows, investigation methodology, classification, remediation, and high-quality documentation suitable for knowledge transfer and AI training annotation.", style={"color": "#8b949e"}),
         html.Div([
-            html.H3("Core Detection Playbooks", style={"color": NEON}),
-            html.P("Select a technique below to view the recommended containment, eradication, and recovery steps. These align with NIST IR phases and Falcon-style triage workflows."),
-            html.Ul([
-                html.Li("T1059.001 PowerShell — Isolate, terminate, enable Constrained Language Mode, review script block logs."),
-                html.Li("T1003.001 LSASS — Immediate isolation, terminate dumpers, enable Credential Guard, reset credentials."),
-                html.Li("T1021.001 RDP — Isolate, terminate sessions, restrict to jump hosts, enforce MFA."),
-                html.Li("T1486 Ransomware — Isolate, stop encryption, restore from offline backups, hunt precursors."),
-                html.Li("T1566.001 Phishing — Quarantine attachment, reset credentials if opened, block domain/hash."),
-            ]),
-            html.H3("Escalation Criteria", style={"color": GOLD}),
-            html.P("Escalate to IR when: confirmed lateral movement, credential dumping on multiple hosts, ransomware precursors, or executive targeting."),
-            html.H3("Documentation Requirements", style={"color": GOLD}),
-            html.P("Record timeline, indicators, actions taken, and residual risk for every escalated case."),
-        ], style={"background": CARD, "padding": "16px", "border": f"1px solid {BORDER}", "borderRadius": "6px"})
+            html.H3("1. Detection Intake and Initial Prioritization", style={"color": NEON}),
+            html.P("Upon receipt of a detection, the analyst first confirms the severity rating, detection title, associated MITRE ATT&CK technique and tactic, affected host identifier, user context, and precise timestamp. Critical and High severity items receive immediate attention. The analyst verifies that the detection has not already been dispositioned and notes any linked indicators such as file hashes, IP addresses, domains, or command-line arguments. Early identification of coordinated activity across multiple detections improves prioritization accuracy."),
+            html.H3("2. Process and Execution Context Review", style={"color": NEON}),
+            html.P("The analyst examines the process name, parent process, full file path, and any available command-line or script content. The goal is to determine the origin of the activity—whether it was user-initiated, launched by a service, scheduled task, or remote execution mechanism. Unexpected parent-child relationships, living-off-the-land binaries, or encoded commands warrant elevated scrutiny. Process tree analysis helps distinguish legitimate administrative activity from malicious execution."),
+            html.H3("3. User and Host Behavioral Context", style={"color": NEON}),
+            html.P("The analyst evaluates whether the observed activity aligns with the user’s normal role and the host’s expected function. Recent logon activity, privilege level, and historical behavior on the same host or by the same account are considered. Anomalies such as a standard user launching credential-access tools or an unusual process tree on a server are documented as supporting evidence."),
+            html.H3("4. Environmental Scoping", style={"color": NEON}),
+            html.P("The analyst searches for the same technique, hash, user account, or network indicator across the broader environment. Early identification of multi-host activity, lateral movement patterns, or reuse of the same payload accelerates containment decisions. Scoping results are recorded with host lists and time windows."),
+            html.H3("5. Threat Intelligence Enrichment", style={"color": NEON}),
+            html.P("Any available adversary group attribution, campaign context, or indicator reputation is reviewed. Technique prevalence and known follow-on behaviors associated with the attributed group inform the expected scope and urgency. Confidence levels and intelligence sources are noted so that subsequent reviewers understand the basis for prioritization."),
+            html.H3("6. Classification Decision", style={"color": NEON}),
+            html.P("Based on the collected evidence, the detection is classified as True Positive, False Positive, or Benign. The classification must be supported by specific observations rather than assumption. For true positives, the analyst records the malicious behavior observed. For false positives, the analyst documents why the activity is expected or authorized in the environment."),
+            html.H3("7. Technique-Aware Remediation and Containment", style={"color": NEON}),
+            html.P("Containment actions are proportional to confirmed risk. Common actions include host isolation, process termination, indicator blocking in prevention policies, credential reset or account disablement, and prioritization of relevant vulnerability patching. Technique-specific guidance (for example, enabling Constrained Language Mode for PowerShell abuse or Credential Guard for LSASS access) is applied when available. All actions and their outcomes are logged."),
+            html.H3("8. Status Management and Workflow Progression", style={"color": NEON}),
+            html.P("Detection status progresses in a clear sequence: Open → Investigating → Resolved or False Positive. Each status change is accompanied by a concise note that explains the rationale and any actions taken. This maintains an auditable trail and supports handoff between analysts."),
+            html.H3("9. Documentation Standards for Knowledge Transfer and AI Annotation", style={"color": NEON}),
+            html.P("High-quality notes are essential. Each investigation record should stand alone and include: what was observed (process, hash, user, host, technique, time), why the activity is or is not considered malicious, supporting evidence and intelligence context, actions taken and their results, and any residual risk or recommended next steps. Precise, unambiguous language improves peer review, incident reporting, and the creation of training data for AI systems."),
+            html.H3("10. Escalation Criteria and Handoff", style={"color": NEON}),
+            html.P("Escalation occurs when activity appears coordinated across multiple hosts, involves high-value or sensitive systems, demonstrates persistence or lateral movement, or when analyst confidence is low but potential impact is high. The escalation package includes a concise summary of findings, current scope, actions already taken, and the specific decision or expertise required from the next tier."),
+            html.H3("11. Post-Closure Review and Continuous Improvement", style={"color": NEON}),
+            html.P("After closure, the analyst notes any opportunities to improve detection logic, add exclusions for legitimate activity, or update environmental baselines. Both true-positive and false-positive examples, when well annotated, contribute to better future detections and higher-quality training data."),
+        ], style={"background": CARD, "padding": "20px", "border": f"1px solid {BORDER}", "borderRadius": "6px"})
     ])
 
 def irplan_page():
     return html.Div([
         html.H1("INCIDENT RESPONSE PLAN", style={"color": TEXT}),
-        html.P("NIST SP 800-61 aligned lifecycle for endpoint incidents.", style={"color": "#8b949e"}),
+        html.P("Detailed incident response framework aligned to NIST SP 800-61r2 and tailored for endpoint detection and response operations.", style={"color": "#8b949e"}),
         html.Div([
-            html.H3("1. Preparation", style={"color": NEON}),
-            html.P("Maintain EDR coverage, playbooks, jump hosts, offline backups, and trained responders."),
-            html.H3("2. Detection & Analysis", style={"color": NEON}),
-            html.P("Triage alerts by severity and IOA. Enrich with MITRE, adversary context, and vulnerability data."),
-            html.H3("3. Containment", style={"color": NEON}),
-            html.P("Isolate hosts, disable accounts, block indicators. Prefer short-term containment while preserving evidence."),
-            html.H3("4. Eradication", style={"color": NEON}),
-            html.P("Remove persistence, reset credentials, reimage if necessary. Validate with hunting."),
-            html.H3("5. Recovery", style={"color": NEON}),
-            html.P("Restore from known-good backups. Monitor for re-compromise. Communicate with stakeholders."),
-            html.H3("6. Post-Incident", style={"color": NEON}),
-            html.P("Document lessons learned, update detections and playbooks, brief leadership."),
-        ], style={"background": CARD, "padding": "16px", "border": f"1px solid {BORDER}", "borderRadius": "6px"})
+            html.H3("Phase 1 — Preparation", style={"color": NEON}),
+            html.P("Preparation establishes the foundation for effective response. Organizations maintain comprehensive endpoint sensor coverage, current prevention policies, and documented playbooks for common techniques. Analysts are trained on the EDR console, process tree analysis, and documentation standards. Roles and responsibilities are defined, including primary and secondary responders, escalation contacts, and communication channels. Tools for host isolation, indicator blocking, and forensic collection are pre-positioned and tested. Regular tabletop exercises validate that the team can execute containment and documentation procedures under time pressure."),
+            html.H3("Phase 2 — Detection and Analysis", style={"color": NEON}),
+            html.P("Detection begins when an alert is generated or an anomaly is reported. Analysts triage by severity and MITRE technique, then enrich the alert with process context, user activity, hash reputation, and any available threat intelligence. The initial analysis determines whether the activity is malicious, benign, or requires further investigation. Scope is established by searching for related detections, the same hash or user, or similar techniques across the environment. All evidence is documented contemporaneously so that the investigation record remains accurate and complete."),
+            html.H3("Phase 3 — Containment", style={"color": NEON}),
+            html.P("Containment limits further damage while analysis continues. Short-term containment may include isolating the affected host from the network, disabling a compromised user account, or blocking malicious indicators in prevention policies. Longer-term containment addresses root causes such as unpatched vulnerabilities, overly permissive remote access, or missing application control. Containment decisions balance operational impact against residual risk and are documented with clear rationale."),
+            html.H3("Phase 4 — Eradication", style={"color": NEON}),
+            html.P("Eradication removes the adversary’s presence. Analysts terminate malicious processes, delete or quarantine malicious files, remove unauthorized persistence mechanisms (registry keys, scheduled tasks, services), and reset credentials that may have been compromised. Validation steps confirm that the same indicators no longer appear and that no secondary payloads remain. Memory or disk artifacts are collected when deeper forensic analysis is required."),
+            html.H3("Phase 5 — Recovery", style={"color": NEON}),
+            html.P("Recovery restores affected systems to a known-good state. When necessary, systems are rebuilt from clean images or restored from verified offline backups. After restoration, enhanced monitoring is applied to detect any recurrence. Normal operations resume only after validation that the threat has been fully removed and that monitoring coverage remains intact."),
+            html.H3("Phase 6 — Post-Incident Activity", style={"color": NEON}),
+            html.P("After the incident is closed, a lessons-learned review examines the timeline, root cause, effectiveness of detection and response actions, and opportunities for improvement. Detection content may be updated, exclusions refined, and playbooks revised. High-quality annotated examples of both true positives and false positives are retained for knowledge sharing and for use in AI training or evaluation datasets. The final incident report includes a clear narrative, evidence references, actions taken, and residual risk."),
+            html.H3("Documentation and Communication Standards", style={"color": GOLD}),
+            html.P("Every investigation note and incident report must be precise and self-contained. Required elements include: observed behavior with supporting technical details (host, process, technique, hash, user, timestamp), classification rationale, actions taken and outcomes, scope of impact, and recommended next steps or residual risk. Language is factual and free of ambiguity so that peer reviewers, leadership, or downstream AI systems can accurately interpret the record."),
+        ], style={"background": CARD, "padding": "20px", "border": f"1px solid {BORDER}", "borderRadius": "6px"})
     ])
 
 def killchain_page():
     return html.Div([
         html.H1("CYBER KILL CHAIN", style={"color": TEXT}),
-        html.P("Lockheed Martin stages mapped to observed activity.", style={"color": "#8b949e"}),
+        html.P("Detailed mapping of endpoint detections to the Lockheed Martin Cyber Kill Chain, with operational implications for triage and response.", style={"color": "#8b949e"}),
         html.Div([
-            html.H3("Reconnaissance", style={"color": NEON}), html.P("External scanning and targeting research."),
-            html.H3("Weaponization", style={"color": NEON}), html.P("Malware or document preparation."),
-            html.H3("Delivery", style={"color": NEON}), html.P("Phishing or watering-hole delivery."),
-            html.H3("Exploitation", style={"color": NEON}), html.P("Vulnerability or social engineering success."),
-            html.H3("Installation", style={"color": NEON}), html.P("Persistence mechanisms (Run keys, scheduled tasks)."),
-            html.H3("Command & Control", style={"color": NEON}), html.P("Beaconing and C2 channels."),
-            html.H3("Actions on Objectives", style={"color": NEON}), html.P("Data theft, ransomware, or disruption."),
-        ], style={"background": CARD, "padding": "16px", "border": f"1px solid {BORDER}", "borderRadius": "6px"})
+            html.H3("Stage 1 — Reconnaissance", style={"color": NEON}),
+            html.P("Adversaries gather information about the target environment, often from external sources. Endpoint telemetry rarely captures pure reconnaissance. Analysts may see related activity only after the adversary has moved to delivery or exploitation. Awareness of this stage helps set expectations that early-stage activity may not generate endpoint alerts."),
+            html.H3("Stage 2 — Weaponization", style={"color": NEON}),
+            html.P("The adversary creates or customizes a malicious payload. This stage typically occurs outside the victim environment. Endpoint detections usually begin at delivery or exploitation. Understanding weaponization helps analysts recognize when a payload has been tailored for the organization."),
+            html.H3("Stage 3 — Delivery", style={"color": NEON}),
+            html.P("The weaponized payload is transmitted to the target. Common endpoint-visible techniques include spearphishing attachments (T1566.001) and malicious downloads. Analysts prioritize these detections because successful delivery is a prerequisite for later stages. Immediate actions include quarantining the attachment, blocking the sender or domain, and determining whether the payload was executed."),
+            html.H3("Stage 4 — Exploitation", style={"color": NEON}),
+            html.P("The delivered payload is executed, often by exploiting a vulnerability or by social engineering the user. Process execution alerts (for example, unexpected PowerShell or script host activity) frequently appear here. Analysts examine the process tree to confirm exploitation and to identify the initial access vector."),
+            html.H3("Stage 5 — Installation", style={"color": NEON}),
+            html.P("The adversary establishes persistence so that access survives reboots or user logoffs. Common techniques include registry run keys (T1547.001) and scheduled tasks (T1053.005). Detection of installation-stage activity indicates that the adversary intends to maintain a foothold. Containment should include removal of the persistence mechanism and validation that it does not reappear."),
+            html.H3("Stage 6 — Command and Control", style={"color": NEON}),
+            html.P("The compromised host communicates with adversary infrastructure. Network indicators and exfiltration-related techniques (T1041) often surface here. Analysts block known C2 domains and IP addresses and inspect outbound traffic from the affected host. Successful disruption of command and control limits the adversary’s ability to issue further instructions."),
+            html.H3("Stage 7 — Actions on Objectives", style={"color": NEON}),
+            html.P("The adversary pursues their ultimate goal: credential theft (T1003), lateral movement (T1021), data encryption (T1486), or data exfiltration. These later-stage techniques represent the highest business impact and receive the highest priority. Response focuses on rapid containment, credential reset, and restoration from clean backups when encryption has occurred."),
+            html.H3("Operational Application During Triage", style={"color": GOLD}),
+            html.P("Analysts use kill-chain stage awareness to prioritize work. Detections that map to Installation, Command and Control, or Actions on Objectives generally warrant faster response than pure delivery or early exploitation alerts, assuming equal severity. Documenting the assessed kill-chain stage in investigation notes improves clarity for peer review and for subsequent AI training annotation."),
+        ], style={"background": CARD, "padding": "20px", "border": f"1px solid {BORDER}", "borderRadius": "6px"})
     ])
 
 def navigator_page():
@@ -498,7 +518,12 @@ def intel_page():
     ])
 
 def proctree_page():
-    return html.Div([html.H1("PROCESS TREE", style={"color": TEXT}), html.Div(id="proctree-content"), dcc.Graph(id="proctree-graph")])
+    return html.Div([
+        html.H1("PROCESS TREE", style={"color": TEXT}),
+        html.P("Select a detection from the Triage Queue to view its process ancestry and remediation guidance.", style={"color": "#8b949e"}),
+        html.Div(id="proctree-content"),
+        dcc.Graph(id="proctree-graph")
+    ])
 
 app.layout = html.Div([
     dcc.Location(id="url"),
@@ -605,23 +630,23 @@ def update_dashboard(severity, status, group, technique, host, drill):
                     html.Pre(rem, style={"whiteSpace": "pre-wrap", "fontFamily": "inherit", "fontSize": "12px", "lineHeight": "1.5", "margin": "0", "background": "#0d1117", "padding": "12px", "borderRadius": "4px"}),
                 ], style={"width": "65%", "display": "inline-block", "verticalAlign": "top"}),
                 html.Div([
-                    html.H4("Details", style={"color": GOLD}),
-                    html.P(f"Host: {filtered['Host'].iloc[0]}"),
-                    html.P(f"User: {filtered['User'].iloc[0]}"),
-                    html.P(f"Process: {filtered['Process'].iloc[0]}"),
-                    html.P(f"Parent: {filtered['ParentProcess'].iloc[0]}"),
-                    html.P(f"Technique: {filtered['MitreTechnique'].iloc[0]}"),
-                    html.P(f"Adversary: {filtered['AdversaryGroup'].iloc[0]}"),
-                    html.Hr(style={"borderColor": BORDER, "margin": "12px 0"}),
-                    html.H4("IR Lifecycle", style={"color": NEON, "marginBottom": "6px"}),
-                    html.P(f"Status: {filtered['Status'].iloc[0]}", style={"color": GOLD}),
-                    html.P(f"Escalation: {filtered['EscalationLevel'].iloc[0]}"),
-                    html.P(f"IR Phase: {filtered['IRPhase'].iloc[0]}"),
-                    html.P(f"Incident ID: {filtered['IncidentID'].iloc[0]}"),
-                    html.P(f"Time to Resolve: {filtered['TimeToResolveHours'].iloc[0] or 'N/A'} hrs"),
-                    html.H5("Resolution Summary", style={"color": GOLD, "marginTop": "8px"}),
-                    html.P(filtered["ResolutionSummary"].iloc[0], style={"fontSize": "12px", "background": "#0d1117", "padding": "8px", "borderRadius": "4px", "whiteSpace": "pre-wrap"}),
-                ], style={"width": "32%", "display": "inline-block", "verticalAlign": "top", "paddingLeft": "16px", "borderLeft": f"1px solid {BORDER}"}),
+    html.H4("Details", style={"color": GOLD}),
+    html.P(f"Host: {filtered['Host'].iloc[0]}"),
+    html.P(f"User: {filtered['User'].iloc[0]}"),
+    html.P(f"Process: {filtered['Process'].iloc[0]}"),
+    html.P(f"Parent: {filtered['ParentProcess'].iloc[0]}"),
+    html.P(f"Technique: {filtered['MitreTechnique'].iloc[0]}"),
+    html.P(f"Adversary: {filtered['AdversaryGroup'].iloc[0]}"),
+    html.Hr(style={"borderColor": BORDER, "margin": "12px 0"}),
+    html.H4("IR Lifecycle", style={"color": NEON, "marginBottom": "6px"}),
+    html.P(f"Status: {filtered['Status'].iloc[0]}", style={"color": GOLD}),
+    html.P(f"Escalation: {filtered['EscalationLevel'].iloc[0]}"),
+    html.P(f"IR Phase: {filtered['IRPhase'].iloc[0]}"),
+    html.P(f"Incident ID: {filtered['IncidentID'].iloc[0]}"),
+    html.P(f"Time to Resolve: {filtered['TimeToResolveHours'].iloc[0] or 'N/A'} hrs"),
+    html.H5("Resolution Summary", style={"color": GOLD, "marginTop": "8px"}),
+    html.P(filtered["ResolutionSummary"].iloc[0], style={"fontSize": "12px", "background": "#0d1117", "padding": "8px", "borderRadius": "4px", "whiteSpace": "pre-wrap"}),
+], style={"width": "32%", "display": "inline-block", "verticalAlign": "top", "paddingLeft": "16px", "borderLeft": f"1px solid {BORDER}"}),
             ])
         ]
     detail = html.Div(panels, style={"background": CARD, "padding": "16px", "border": f"1px solid {BORDER}", "borderRadius": "6px"}) if panels else html.P("Click a field in the queue to see process tree, details, and technique playbook.", style={"color": "#8b949e"})
